@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Love Dust — Love Calculator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;700;800&display=swap');
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  background: radial-gradient(ellipse at top, #1a0035 0%, #0a001a 55%, #000008 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+  overflow-x: hidden;
+}
+
+.starfield { position:fixed; top:0;left:0;right:0;bottom:0; pointer-events:none; z-index:0; }
+.star { position:absolute; background:#fff; border-radius:50%; opacity:0; animation:twinkle ease-in-out infinite; }
+@keyframes twinkle { 0%,100%{opacity:0;transform:scale(0.5);} 50%{opacity:0.9;transform:scale(1);} }
+
+.orb { position:fixed; border-radius:50%; pointer-events:none; filter:blur(70px); z-index:0; animation:orbDrift ease-in-out infinite; }
+.orb1 { width:280px;height:280px;background:#7c3aed;top:-100px;left:-100px;opacity:0.18;animation-duration:10s; }
+.orb2 { width:220px;height:220px;background:#c026d3;bottom:-80px;right:-80px;opacity:0.15;animation-duration:13s;animation-delay:2s; }
+.orb3 { width:160px;height:160px;background:#ff6eb4;top:40%;left:-60px;opacity:0.13;animation-duration:8s;animation-delay:1s; }
+@keyframes orbDrift { 0%,100%{transform:translate(0,0);} 50%{transform:translate(25px,-25px);} }
+
+.app {
+  width:100%; max-width:390px; min-height:100vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:space-evenly;
+  padding:16px 0; position:relative; z-index:1;
+}
+
+.header { width:100%; padding:0 22px; text-align:center; }
+
+.logo-icon { font-size:34px; display:block; animation:floatIcon 3s ease-in-out infinite; margin-bottom:6px; }
+@keyframes floatIcon { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-9px);} }
+
+.logo {
+  font-family:'Pacifico', cursive; font-size:48px; line-height:1;
+  background:linear-gradient(135deg, #e879f9, #fbbf24, #f472b6);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  filter:drop-shadow(0 0 18px rgba(232,121,249,0.45));
+}
+
+.subtitle { margin-top:8px; font-size:13px; color:rgba(196,160,255,0.75); font-weight:600; line-height:1.55; }
+
+.divider { width:58%; height:1px; background:linear-gradient(90deg,transparent,rgba(200,100,255,0.4),transparent); margin:10px auto 0; }
+
+#screen-form {
+  width:100%; padding:0 20px;
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+}
+
+.input-card {
+  width:100%;
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(200,100,255,0.2);
+  border-radius:22px; padding:20px 18px;
+  box-shadow:0 4px 32px rgba(120,0,180,0.18), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+
+.input-row { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.input-row:last-child { margin-bottom:0; }
+
+.input-icon {
+  width:44px; height:44px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0;
+  background:rgba(200,100,255,0.12); border:1px solid rgba(200,100,255,0.25);
+}
+
+.input-group { flex:1; display:flex; flex-direction:column; gap:4px; }
+
+.input-lbl { font-size:10px; font-weight:800; color:rgba(220,150,255,0.75); letter-spacing:1.5px; text-transform:uppercase; }
+
+.name-input {
+  height:43px; width:100%;
+  border:1px solid rgba(200,100,255,0.25); border-radius:10px;
+  background:rgba(255,255,255,0.05);
+  font-family:'Poppins',sans-serif; font-size:16px; font-weight:600; color:#fff;
+  padding:0 13px; outline:none; -webkit-appearance:none; transition:all 0.2s;
+}
+.name-input:focus { border-color:rgba(200,100,255,0.65); box-shadow:0 0 0 3px rgba(200,100,255,0.12), 0 0 22px rgba(200,100,255,0.12); background:rgba(255,255,255,0.08); }
+.name-input::placeholder { color:rgba(180,130,220,0.38); }
+
+.connector { text-align:center; font-size:18px; color:rgba(200,100,255,0.3); margin:-2px 0; letter-spacing:6px; }
+
+.btn-test {
+  width:100%; height:54px;
+  background:linear-gradient(135deg,#a855f7,#7c3aed,#4c1d95);
+  border:none; border-radius:15px;
+  font-family:'Poppins',sans-serif; font-size:15px; font-weight:700; color:#fff;
+  letter-spacing:2px; cursor:pointer; text-transform:uppercase;
+  box-shadow:0 6px 28px rgba(124,58,237,0.55), 0 0 44px rgba(168,85,247,0.18);
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  -webkit-appearance:none; position:relative; overflow:hidden;
+  transition:transform 0.15s, box-shadow 0.15s;
+}
+.btn-test::after {
+  content:''; position:absolute; top:0; left:-100%; width:60%; height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+  animation:shimmer 2.4s ease-in-out infinite;
+}
+@keyframes shimmer { 0%{left:-60%;} 100%{left:160%;} }
+.btn-test:active { transform:scale(0.97); }
+.btn-test span { font-size:20px; }
+
+#screen-result {
+  display:none; width:100%;
+  flex-direction:column; align-items:center; justify-content:space-evenly;
+  min-height:100vh; padding:20px; gap:14px;
+}
+
+.result-names {
+  font-size:14px; font-weight:700; color:rgba(220,170,255,0.9);
+  letter-spacing:2.5px; text-align:center; text-transform:uppercase;
+}
+
+.heart-container { width:264px; height:244px; position:relative; margin:0 auto; }
+
+.heart-svg-el {
+  width:100%; height:100%;
+  filter:drop-shadow(0 0 34px rgba(200,50,200,0.6)) drop-shadow(0 10px 22px rgba(100,0,150,0.4));
+}
+
+.heart-text-overlay {
+  position:absolute; top:0;left:0;right:0;bottom:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  pointer-events:none;
+}
+
+.ht-pair { font-size:11px; font-weight:800; color:rgba(255,220,255,0.88); letter-spacing:2.5px; text-transform:uppercase; text-shadow:0 1px 4px rgba(0,0,0,0.35); margin-top:14px; }
+
+.ht-pct {
+  font-family:'Pacifico', cursive; font-size:56px; color:#fff;
+  text-shadow:0 0 22px rgba(240,180,255,0.5), 0 3px 10px rgba(0,0,0,0.3); line-height:1;
+}
+
+.result-msg-card {
+  background:rgba(255,255,255,0.05); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(200,100,255,0.18); border-radius:16px; padding:14px 18px; width:100%;
+  box-shadow:0 4px 20px rgba(120,0,180,0.12);
+}
+.result-message { font-size:14px; font-weight:600; color:rgba(210,170,255,0.9); text-align:center; min-height:22px; line-height:1.5; }
+
+.btn-back {
+  width:100%; height:48px; border:1px solid rgba(200,100,255,0.28); border-radius:13px;
+  background:rgba(255,255,255,0.04); backdrop-filter:blur(8px);
+  font-family:'Poppins',sans-serif; font-size:14px; font-weight:700; color:rgba(200,140,255,0.9);
+  cursor:pointer; -webkit-appearance:none; transition:all 0.2s;
+}
+.btn-back:active { background:rgba(200,100,255,0.1); }
+
+@keyframes heartpulse { 0%,100%{transform:scale(1);} 20%{transform:scale(1.12);} 40%{transform:scale(1);} 60%{transform:scale(1.08);} 80%{transform:scale(1);} }
+</style>
+</head>
+<body>
+<div class="starfield" id="stars"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="app">
+  <div class="header">
+    <span class="logo-icon">✨😍✨</span>
+    <div class="logo">Love Dust</div>
+    <div class="subtitle" id="subtitle">Enter two names and discover<br>your cosmic connection</div>
+    <div class="divider" id="divider"></div>
+  </div>
+
+  <div id="screen-form">
+    <div class="input-card">
+      <div class="input-row">
+        <div class="input-icon">🌙</div>
+        <div class="input-group">
+          <div class="input-lbl">Your Name</div>
+          <input class="name-input" id="n1" type="text" maxlength="12" placeholder="First name..." autocomplete="off">
+        </div>
+      </div>
+      <div class="connector">✦ ✦ ✦</div>
+      <div class="input-row">
+        <div class="input-icon">⭐</div>
+        <div class="input-group">
+          <div class="input-lbl">Their Name</div>
+          <input class="name-input" id="n2" type="text" maxlength="12" placeholder="Second name..." autocomplete="off">
+        </div>
+      </div>
+    </div>
+    <button class="btn-test" onclick="doTest()">
+      <span>💫</span> READ THE STARS <span>💫</span>
+    </button>
+  </div>
+
+  <div id="screen-result">
+    <div class="result-names" id="rh"></div>
+    <div class="heart-container">
+      <svg class="heart-svg-el" id="hsv" viewBox="0 0 200 185" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="hgFill" cx="45%" cy="33%" r="66%">
+            <stop offset="0%" stop-color="#e879f9"/>
+            <stop offset="48%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#4c1d95"/>
+          </radialGradient>
+          <radialGradient id="hgBase" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#2e0a4a"/>
+            <stop offset="100%" stop-color="#0f001f"/>
+          </radialGradient>
+          <clipPath id="hc">
+            <path d="M100 170 C100 170 10 110 10 55 C10 25 30 5 60 5 C78 5 92 15 100 28 C108 15 122 5 140 5 C170 5 190 25 190 55 C190 110 100 170 100 170Z"/>
+          </clipPath>
+        </defs>
+        <path d="M100 170 C100 170 10 110 10 55 C10 25 30 5 60 5 C78 5 92 15 100 28 C108 15 122 5 140 5 C170 5 190 25 190 55 C190 110 100 170 100 170Z" fill="#1c0030" opacity="0.4" transform="translate(3,7)"/>
+        <path d="M100 170 C100 170 10 110 10 55 C10 25 30 5 60 5 C78 5 92 15 100 28 C108 15 122 5 140 5 C170 5 190 25 190 55 C190 110 100 170 100 170Z" fill="url(#hgBase)"/>
+        <g clip-path="url(#hc)">
+          <circle cx="55" cy="60" r="1.5" fill="rgba(255,255,255,0.35)"/>
+          <circle cx="90" cy="85" r="1" fill="rgba(255,255,255,0.25)"/>
+          <circle cx="135" cy="55" r="1.5" fill="rgba(255,255,255,0.3)"/>
+          <circle cx="155" cy="80" r="1" fill="rgba(255,255,255,0.2)"/>
+          <circle cx="70" cy="125" r="1" fill="rgba(255,255,255,0.2)"/>
+          <circle cx="120" cy="130" r="1.5" fill="rgba(255,255,255,0.25)"/>
+        </g>
+        <rect id="fo" x="0" y="185" width="200" height="185" fill="url(#hgFill)" clip-path="url(#hc)"/>
+        <path d="M100 170 C100 170 10 110 10 55 C10 25 30 5 60 5 C78 5 92 15 100 28 C108 15 122 5 140 5 C170 5 190 25 190 55 C190 110 100 170 100 170Z" fill="none" stroke="rgba(220,130,255,0.35)" stroke-width="2.5"/>
+        <ellipse cx="68" cy="44" rx="24" ry="14" fill="rgba(255,255,255,0.1)" transform="rotate(-25,68,44)"/>
+      </svg>
+      <div class="heart-text-overlay">
+        <div class="ht-pair" id="ht-pair"></div>
+        <div class="ht-pct" id="ht-pct">0%</div>
+      </div>
+    </div>
+    <div class="result-msg-card"><div class="result-message" id="rmsg"></div></div>
+    <button class="btn-back" onclick="resetTest()">↩ Try Again</button>
+  </div>
+</div>
+
+<script>
+const st = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div'); s.className = 'star';
+  const sz = 0.5 + Math.random() * 2.5;
+  s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${1.5+Math.random()*4}s;animation-delay:${Math.random()*5}s;`;
+  st.appendChild(s);
+}
+
+function score(a, b) {
+  let n = 0; for (let c of (a+b).toLowerCase()) n += c.charCodeAt(0);
+  return ((n * 23 + a.length * 41 + b.length * 19) % 66) + 34;
+}
+
+const msgs = [
+  [90, "✨ Cosmic soulmates! The universe aligned just for you!"],
+  [75, "💜 A powerful bond written in the stars!"],
+  [60, "🌙 The cosmos sees real potential here..."],
+  [45, "⭐ Some spark! Let the stars do their work."],
+  [30, "🌌 A long shot — but the galaxy is vast!"],
+  [0,  "😄 Better as cosmic companions... for now!"]
+];
+
+function doTest() {
+  const a = document.getElementById('n1').value.trim();
+  const b = document.getElementById('n2').value.trim();
+  if (!a || !b) { alert('Enter both names!'); return; }
+  const sc = score(a, b);
+  document.getElementById('screen-form').style.display = 'none';
+  document.getElementById('subtitle').style.display = 'none';
+  document.getElementById('divider').style.display = 'none';
+  const res = document.getElementById('screen-result');
+  res.style.display = 'flex';
+  document.getElementById('rh').textContent = a.toUpperCase() + ' ✦ ' + b.toUpperCase();
+  document.getElementById('ht-pair').textContent = a[0].toUpperCase() + ' & ' + b[0].toUpperCase();
+  document.getElementById('ht-pct').textContent = '0%';
+  document.getElementById('rmsg').textContent = '';
+  document.getElementById('fo').setAttribute('y', '185');
+  const h = document.getElementById('hsv');
+  h.style.animation = 'heartpulse 0.9s ease-in-out infinite';
+  let cur = 0;
+  const iv = setInterval(() => {
+    cur++;
+    document.getElementById('ht-pct').textContent = cur + '%';
+    document.getElementById('fo').setAttribute('y', (185-(cur/100)*185).toFixed(1));
+    if (cur >= sc) {
+      clearInterval(iv); h.style.animation = '';
+      let m = ''; for (const [mn, msg] of msgs) { if (sc >= mn) { m = msg; break; } }
+      document.getElementById('rmsg').textContent = m;
+    }
+  }, 30);
+}
+
+function resetTest() {
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-form').style.display = 'flex';
+  document.getElementById('subtitle').style.display = 'block';
+  document.getElementById('divider').style.display = 'block';
+  document.getElementById('n1').value = ''; document.getElementById('n2').value = '';
+}
+</script>
+</body>
+</html>
